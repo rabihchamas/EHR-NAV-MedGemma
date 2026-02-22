@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock EHR - login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; color: #333; }
+    section { display: none; max-width: 700px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    section.active { display: block; }
+    h1 { font-size: 1.6em; margin-bottom: 20px; color: #2c5282; }
+    h2 { font-size: 1.2em; margin-bottom: 15px; color: #4a5568; }
+    label { display: block; margin-top: 12px; margin-bottom: 4px; font-weight: bold; font-size: 0.95em; }
+    input[type="text"], input[type="password"], input[type="date"], textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.95em;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.95em; }
+    button { margin-top: 15px; padding: 10px 20px; background: #3182ce; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; }
+    button:hover { background: #2b6cb0; }
+    .menu-bar { background: #2c5282; padding: 10px 20px; display: flex; gap: 15px; align-items: center; }
+    .menuLabel { color: #fff; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-size: 0.95em; }
+    .menuLabel:hover { background: #2b6cb0; }
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; min-width: 160px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); z-index: 10; }
+    .dropdown-menu.show { display: block; }
+    .dropdown-menu span { display: block; padding: 8px 16px; cursor: pointer; color: #333; }
+    .dropdown-menu span:hover { background: #edf2f7; }
+    .alert-success { background: #c6f6d5; color: #276749; padding: 15px; border-radius: 4px; border: 1px solid #9ae6b4; margin-bottom: 15px; font-weight: bold; }
+    .patient-info { background: #ebf8ff; padding: 15px; border-radius: 4px; margin: 10px 0; }
+    .patient-info p { margin: 5px 0; }
+    a[role="link"] { color: #3182ce; text-decoration: underline; cursor: pointer; display: inline-block; margin-top: 10px; }
+    .field-row { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<section id="login" class="active">
+  <h1>Mock EHR - Login</h1>
+  <label for="authUser">Username</label>
+  <input type="text" id="authUser" name="authUser" autocomplete="username">
+  <label for="clearPass">Password</label>
+  <input type="password" id="clearPass" name="clearPass" autocomplete="current-password">
+  <button onclick="doLogin()">Login</button>
+</section>
+
+<!-- ===== DASHBOARD ===== -->
+<section id="dashboard">
+  <div class="menu-bar">
+    <div class="dropdown">
+      <div class="menuLabel dropdown-toggle" role="button" onclick="togglePatientMenu()">Patient</div>
+      <div class="dropdown-menu" id="patientDropdown">
+        <span onclick="navigate('patient-search')">New/Search</span>
+      </div>
+    </div>
+    <div class="menuLabel" role="button">Calendar</div>
+    <div class="menuLabel" role="button">Fees</div>
+    <div class="menuLabel" role="button">Reports</div>
+  </div>
+  <div style="padding: 20px;">
+    <h1>Dashboard</h1>
+    <p>Welcome to Mock EHR. Select Patient &rarr; New/Search to begin.</p>
+  </div>
+</section>
+
+<!-- ===== PATIENT SEARCH ===== -->
+<section id="patient-search">
+  <h1>Patient Search / Create</h1>
+  <div class="field-row">
+    <label for="ps_fname">First Name</label>
+    <input type="text" id="ps_fname" name="fname">
+  </div>
+  <div class="field-row">
+    <label for="ps_lname">Last Name</label>
+    <input type="text" id="ps_lname" name="lname">
+  </div>
+  <div class="field-row">
+    <label for="form_DOB">Date of Birth</label>
+    <input type="text" id="form_DOB" name="DOB" placeholder="YYYY-MM-DD">
+  </div>
+  <div class="field-row">
+    <label for="form_sex">Sex</label>
+    <select id="form_sex" name="sex">
+      <option value="">-- Select --</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+  <button id="create" onclick="doCreatePatient()">Create New Patient</button>
+</section>
+
+<!-- ===== DUPLICATE CHECK ===== -->
+<section id="duplicate-check">
+  <h1>Duplicate Check</h1>
+  <p>No existing patient matches found. Confirm creation?</p>
+  <div class="patient-info" id="dupCheckInfo"></div>
+  <button onclick="doConfirmCreate()">Confirm Create New Patient</button>
+  <button onclick="navigate('patient-search')" style="background:#e53e3e;">Cancel</button>
+</section>
+
+<!-- ===== PATIENT SUMMARY ===== -->
+<section id="patient-summary">
+  <h1>Patient Summary</h1>
+  <div class="patient-info" id="patientSummaryInfo"></div>
+  <a role="link" onclick="navigate('encounter')">Encounter</a>
+</section>
+
+<!-- ===== ENCOUNTER ===== -->
+<section id="encounter">
+  <h1>Encounter</h1>
+  <p>Patient encounter opened.</p>
+  <div class="patient-info" id="encounterPatientInfo"></div>
+  <a role="link" onclick="navigate('soap-entry')">Encounter</a>
+</section>
+
+<!-- ===== SOAP ENTRY ===== -->
+<section id="soap-entry">
+  <h1>SOAP Note Entry</h1>
+  <div class="field-row">
+    <label for="soap_cc">Chief Complaint</label>
+    <textarea id="soap_cc" name="chief_complaint"></textarea>
+  </div>
+  <div class="field-row">
+    <label for="soap_subj">Subjective</label>
+    <textarea id="soap_subj" name="subjective"></textarea>
+  </div>
+  <div class="field-row">
+    <label for="soap_obj">Objective</label>
+    <textarea id="soap_obj" name="objective"></textarea>
+  </div>
+  <div class="field-row">
+    <label for="soap_assess">Assessment</label>
+    <textarea id="soap_assess" name="assessment"></textarea>
+  </div>
+  <div class="field-row">
+    <label for="soap_plan">Plan</label>
+    <textarea id="soap_plan" name="plan"></textarea>
+  </div>
+  <button onclick="doSaveSOAP()">Save</button>
+</section>
+
+<!-- ===== SUCCESS ===== -->
+<section id="success">
+  <div class="alert-success" role="alert">SOAP Note Saved Successfully!</div>
+  <h2>Summary</h2>
+  <div id="successSummary"></div>
+</section>
+
+<script>
+  // In-memory data store
+  const store = { patient: {}, soap: {} };
+
+  function navigate(hash) {
+    location.hash = hash;
+  }
+
+  function showSection(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.add('active');
+      document.title = 'Mock EHR - ' + id;
+    }
+  }
+
+  // Hash change listener
+  window.addEventListener('hashchange', () => {
+    const hash = location.hash.replace('#', '') || 'login';
+    showSection(hash);
+  });
+
+  // Initial load
+  window.addEventListener('DOMContentLoaded', () => {
+    const hash = location.hash.replace('#', '') || 'login';
+    showSection(hash);
+  });
+
+  // === Login ===
+  function doLogin() {
+    const user = document.getElementById('authUser').value;
+    const pass = document.getElementById('clearPass').value;
+    if (user && pass) {
+      navigate('dashboard');
+    }
+  }
+
+  // === Patient menu ===
+  function togglePatientMenu() {
+    const dd = document.getElementById('patientDropdown');
+    dd.classList.toggle('show');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown')) {
+      const dd = document.getElementById('patientDropdown');
+      if (dd) dd.classList.remove('show');
+    }
+  });
+
+  // === Create Patient ===
+  function doCreatePatient() {
+    store.patient = {
+      fname: document.getElementById('ps_fname').value,
+      lname: document.getElementById('ps_lname').value,
+      dob: document.getElementById('form_DOB').value,
+      sex: document.getElementById('form_sex').value,
+    };
+    // Show info in duplicate check
+    document.getElementById('dupCheckInfo').innerHTML =
+      `<p><strong>Name:</strong> ${store.patient.fname} ${store.patient.lname}</p>` +
+      `<p><strong>DOB:</strong> ${store.patient.dob}</p>` +
+      `<p><strong>Sex:</strong> ${store.patient.sex}</p>`;
+    navigate('duplicate-check');
+  }
+
+  // === Confirm Create ===
+  function doConfirmCreate() {
+    // Populate patient summary
+    const info =
+      `<p><strong>Name:</strong> ${store.patient.fname} ${store.patient.lname}</p>` +
+      `<p><strong>DOB:</strong> ${store.patient.dob}</p>` +
+      `<p><strong>Sex:</strong> ${store.patient.sex}</p>`;
+    document.getElementById('patientSummaryInfo').innerHTML = info;
+    document.getElementById('encounterPatientInfo').innerHTML = info;
+    navigate('patient-summary');
+  }
+
+  // === Save SOAP ===
+  function doSaveSOAP() {
+    store.soap = {
+      chief_complaint: document.getElementById('soap_cc').value,
+      subjective: document.getElementById('soap_subj').value,
+      objective: document.getElementById('soap_obj').value,
+      assessment: document.getElementById('soap_assess').value,
+      plan: document.getElementById('soap_plan').value,
+    };
+    // Build success summary
+    let html = '<div class="patient-info"><h2>Patient</h2>';
+    html += `<p><strong>Name:</strong> ${store.patient.fname} ${store.patient.lname}</p>`;
+    html += `<p><strong>DOB:</strong> ${store.patient.dob}</p>`;
+    html += `<p><strong>Sex:</strong> ${store.patient.sex}</p></div>`;
+    html += '<div class="patient-info" style="margin-top:10px;"><h2>SOAP Note</h2>';
+    html += `<p><strong>Chief Complaint:</strong> ${store.soap.chief_complaint}</p>`;
+    html += `<p><strong>Subjective:</strong> ${store.soap.subjective}</p>`;
+    html += `<p><strong>Objective:</strong> ${store.soap.objective}</p>`;
+    html += `<p><strong>Assessment:</strong> ${store.soap.assessment}</p>`;
+    html += `<p><strong>Plan:</strong> ${store.soap.plan}</p></div>`;
+    document.getElementById('successSummary').innerHTML = html;
+    navigate('success');
+  }
+</script>
+</body>
+</html>

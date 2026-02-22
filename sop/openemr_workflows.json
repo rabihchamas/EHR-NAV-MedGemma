@@ -1,0 +1,246 @@
+{
+  "version": "1.0.0",
+  "description": "OpenEMR navigation workflows for browser agent",
+  "workflows": {
+    "login": {
+      "name": "Login to OpenEMR",
+      "steps": [
+        {
+          "action": "wait_for_element",
+          "selector": "input[name='authUser']",
+          "description": "Wait for login form to load"
+        },
+        {
+          "action": "type",
+          "selector": "input[name='authUser']",
+          "value": "{{username}}",
+          "description": "Enter username"
+        },
+        {
+          "action": "type",
+          "selector": "input[name='clearPass']",
+          "value": "{{password}}",
+          "description": "Enter password"
+        },
+        {
+          "action": "click",
+          "selector": "button[type='submit'], input[type='submit']",
+          "description": "Click login button"
+        },
+        {
+          "action": "wait_for_navigation",
+          "description": "Wait for dashboard to load"
+        }
+      ]
+    },
+    "search_patient": {
+      "name": "Search for Patient",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-menu='pat'], a[href*='patient']",
+          "alternatives": ["Patient/Client", "Patients", "Find Patient"],
+          "description": "Open patient menu"
+        },
+        {
+          "action": "type",
+          "selector": "input[name='patient_search'], #patient_search, input[placeholder*='Search']",
+          "value": "{{patient_id}}",
+          "description": "Enter patient ID or name"
+        },
+        {
+          "action": "click",
+          "selector": "button[type='submit'], .search-btn",
+          "description": "Submit search"
+        },
+        {
+          "action": "click",
+          "selector": "a[href*='set_pid'], .patient-result",
+          "description": "Select patient from results"
+        }
+      ]
+    },
+    "create_encounter": {
+      "name": "Create New Encounter",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href*='encounter'], [data-menu='enc']",
+          "alternatives": ["New Encounter", "Create Encounter", "Encounter"],
+          "description": "Navigate to encounter creation"
+        },
+        {
+          "action": "select",
+          "selector": "select[name='pc_catid'], #pc_catid",
+          "value": "Office Visit",
+          "description": "Select visit category"
+        },
+        {
+          "action": "click",
+          "selector": "button[name='save'], input[value='Save']",
+          "description": "Save new encounter"
+        }
+      ]
+    },
+    "open_clinical_notes": {
+      "name": "Open Clinical Notes Form",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href*='soap'], a[href*='clinical'], a[href*='progress']",
+          "alternatives": ["Clinical", "SOAP", "Progress Notes", "Clinical Documentation"],
+          "description": "Navigate to clinical notes"
+        },
+        {
+          "action": "wait_for_element",
+          "selector": "form, textarea, [contenteditable]",
+          "description": "Wait for form to load"
+        }
+      ]
+    },
+    "fill_soap_note": {
+      "name": "Fill SOAP Note Fields",
+      "field_mappings": {
+        "chief_complaint": [
+          "textarea[name*='chief'], input[name*='chief']",
+          "textarea[name*='reason'], input[name*='reason']",
+          "#chief_complaint",
+          "[aria-label*='Chief Complaint']"
+        ],
+        "subjective": [
+          "textarea[name*='subjective']",
+          "#subjective",
+          "[aria-label*='Subjective']"
+        ],
+        "objective": [
+          "textarea[name*='objective']",
+          "#objective",
+          "[aria-label*='Objective']"
+        ],
+        "assessment": [
+          "textarea[name*='assessment']",
+          "textarea[name*='impression']",
+          "#assessment",
+          "[aria-label*='Assessment']"
+        ],
+        "plan": [
+          "textarea[name*='plan']",
+          "#plan",
+          "[aria-label*='Plan']"
+        ],
+        "vitals_bp": [
+          "input[name*='bp'], input[name*='blood_pressure']",
+          "#bps, #bpd"
+        ],
+        "vitals_hr": [
+          "input[name*='pulse'], input[name*='heart_rate']",
+          "#pulse"
+        ],
+        "vitals_temp": [
+          "input[name*='temp']",
+          "#temperature"
+        ]
+      },
+      "steps": [
+        {
+          "action": "fill_field",
+          "field": "chief_complaint",
+          "value": "{{clinical_note.patient_info.chief_complaint}}",
+          "description": "Fill chief complaint"
+        },
+        {
+          "action": "fill_field",
+          "field": "subjective",
+          "value": "{{clinical_note.formatted_subjective}}",
+          "description": "Fill subjective section"
+        },
+        {
+          "action": "fill_field",
+          "field": "objective",
+          "value": "{{clinical_note.formatted_objective}}",
+          "description": "Fill objective section"
+        },
+        {
+          "action": "fill_field",
+          "field": "assessment",
+          "value": "{{clinical_note.assessment.primary_diagnosis}}",
+          "description": "Fill assessment"
+        },
+        {
+          "action": "fill_field",
+          "field": "plan",
+          "value": "{{clinical_note.formatted_plan}}",
+          "description": "Fill plan"
+        }
+      ]
+    },
+    "save_note": {
+      "name": "Save Clinical Note",
+      "steps": [
+        {
+          "action": "scroll",
+          "direction": "down",
+          "description": "Scroll to save button"
+        },
+        {
+          "action": "click",
+          "selector": "button[type='submit'], input[type='submit'], button[name='save']",
+          "alternatives": ["Save", "Submit", "Update"],
+          "description": "Click save button"
+        },
+        {
+          "action": "wait_for_element",
+          "selector": ".success, .alert-success, .saved",
+          "timeout": 5000,
+          "optional": true,
+          "description": "Wait for save confirmation"
+        }
+      ]
+    }
+  },
+  "common_selectors": {
+    "navigation_menu": [
+      "#navigation",
+      ".navbar",
+      "#menu",
+      "[role='navigation']"
+    ],
+    "patient_header": [
+      "#patient_header",
+      ".patient-info",
+      "#pt_hdr"
+    ],
+    "form_container": [
+      "#content",
+      ".form-container",
+      "main"
+    ],
+    "save_buttons": [
+      "button[type='submit']",
+      "input[type='submit']",
+      "button[name='save']",
+      ".btn-save",
+      "#save"
+    ],
+    "cancel_buttons": [
+      "button[type='button']",
+      "a.cancel",
+      ".btn-cancel",
+      "#cancel"
+    ]
+  },
+  "error_recovery": {
+    "session_expired": {
+      "indicators": ["login", "session", "expired", "timeout"],
+      "recovery": "login"
+    },
+    "form_validation_error": {
+      "indicators": [".error", ".alert-danger", ".validation-error"],
+      "recovery": "fix_validation_and_retry"
+    },
+    "page_not_found": {
+      "indicators": ["404", "not found", "page doesn't exist"],
+      "recovery": "navigate_to_dashboard"
+    }
+  }
+}

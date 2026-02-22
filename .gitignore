@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+.eggs/
+RABIH/
+
+# Node
+node_modules/
+.next/
+out/
+.npm
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Docker
+.docker/
+
+# Model files (large)
+*.pt
+*.pth
+*.bin
+*.onnx
+*.safetensors
+
+# Audio/Video temp files
+*.wav
+*.mp3
+*.mp4
+!samples/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Playwright
+playwright-report/
+test-results/
+
+# Scratchpad
+scratchpad/
+.*/
+!.planning/
+
+.*/
+
+requirements-no-whisper.txt
+WHISPER_INSTALL.md
